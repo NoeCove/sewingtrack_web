@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex align-items-center gap-2">
+        <i data-lucide="users" class="icon-md" style="color: var(--accent-primary);"></i>
+        <div>
+            <h5 class="fw-semibold mb-0">Gestión de Usuarios</h5>
+            <span class="small" style="color: var(--text-muted);">Administra accesos, roles y perfiles del sistema</span>
+        </div>
+    </div>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-subtle btn-sm d-flex align-items-center gap-1">
+        <i data-lucide="arrow-left" class="icon-sm"></i>
+        <span>Volver al panel</span>
+    </a>
+</div>
+
+<!-- FORMULARIO DE REGISTRO DE NUEVO USUARIO -->
+<div class="card-modern mb-4">
+    <div class="card-modern-header d-flex align-items-center gap-2">
+        <i data-lucide="user-plus" class="icon-sm" style="color: var(--accent-primary);"></i>
+        <span class="fw-semibold small text-uppercase" style="letter-spacing: 0.5px; color: var(--text-muted);">Registrar nuevo usuario</span>
+    </div>
+    <div class="p-4">
+        <form action="{{ url_for('gestionar_usuarios') }}" method="POST" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label small fw-medium" style="color: var(--text-muted);">Nombre completo / Taller</label>
+                <input type="text" name="nombre" class="form-control" required placeholder="Ej. Taller Textil Juárez">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-medium" style="color: var(--text-muted);">Correo electrónico</label>
+                <input type="email" name="email" class="form-control" required placeholder="contacto@taller.com">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-medium" style="color: var(--text-muted);">Contraseña</label>
+                <input type="password" name="password" class="form-control" required minlength="4" placeholder="••••">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-medium" style="color: var(--text-muted);">Rol</label>
+                <select name="rol" id="selectRol" class="form-select" required onchange="togglePuntaje()">
+                    <option value="proveedor">Taller</option>
+                    <option value="cliente">Empresa Final</option>
+                    <option value="admin">Proveedor</option>
+                    {% if current_user.rol == 'dueno' %}
+                    <option value="dueno">Admin Principal</option>
+                    {% endif %}
+                </select>
+            </div>
+            <div class="col-md-2" id="campoPuntaje">
+                <label class="form-label small fw-medium" style="color: var(--text-muted);">Cumplimiento IA (%)</label>
+                <input type="number" name="puntaje_cumplimiento" class="form-control" min="0" max="100" step="0.5" value="90">
+            </div>
+            <div class="col-12 d-flex justify-content-end mt-3">
+                <button type="submit" class="btn btn-accent px-4 py-2 d-flex align-items-center gap-2">
+                    <i data-lucide="check" class="icon-sm"></i>
+                    <span>Crear cuenta</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- DIRECTORIO DE USUARIOS REGISTRADOS -->
+<div class="card-modern">
+    <div class="card-modern-header d-flex justify-content-between align-items-center">
+        <span class="fw-semibold small text-uppercase" style="letter-spacing: 0.5px; color: var(--text-muted);">Directorio activo ({{ usuarios|length }})</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead style="color: var(--text-muted); border-bottom: 1px solid var(--border-subtle);">
+                <tr>
+                    <th class="fw-medium py-3 ps-4">Nombre</th>
+                    <th class="fw-medium py-3">Correo</th>
+                    <th class="fw-medium py-3">Rol</th>
+                    <th class="fw-medium py-3">Índice Cumplimiento</th>
+                    <th class="fw-medium py-3 pe-4 text-end">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in usuarios %}
+                <tr>
+                    <td class="ps-4 fw-medium">
+                        {{ u.nombre }}
+                        {% if u.id == current_user.id %}
+                            <span class="badge-soft badge-soft-slate ms-1">Tú</span>
+                        {% endif %}
+                    </td>
+                    <td style="color: var(--text-muted);">{{ u.email }}</td>
+                    <td>
+                        <span class="badge-soft text-uppercase
+                            {% if u.rol == 'dueno' %}badge-soft-blue
+                            {% elif u.rol == 'admin' %}badge-soft-slate
+                            {% elif u.rol == 'proveedor' %}badge-soft-green
+                            {% else %}badge-soft-amber{% endif %}">
+                            {{ NOMBRES_ROLES.get(u.rol, u.rol) }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if u.rol == 'proveedor' %}
+                            <span class="fw-medium">{{ u.puntaje_cumplimiento }}%</span>
+                        {% else %}
+                            <span style="color: var(--text-muted);">—</span>
+                        {% endif %}
+                    </td>
+                    <td class="pe-4 text-end">
+                        {% if u.id != current_user.id %}
+                        <form action="{{ url_for('eliminar_usuario', user_id=u.id) }}" method="POST" onsubmit="return confirm('¿Seguro que deseas eliminar a {{ u.nombre }}?');">
+                            <button type="submit" class="btn btn-outline-subtle btn-sm d-inline-flex align-items-center gap-1" style="color: var(--soft-rose-text);">
+                                <i data-lucide="trash-2" style="width: 14px; height: 14px;"></i>
+                                <span>Eliminar</span>
+                            </button>
+                        </form>
+                        {% else %}
+                            <span class="small" style="color: var(--text-muted);">Sesión activa</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function togglePuntaje() {
+    const rol = document.getElementById('selectRol').value;
+    const campo = document.getElementById('campoPuntaje');
+    campo.style.display = (rol === 'proveedor') ? 'block' : 'none';
+}
+</script>
+
+{% endblock %}

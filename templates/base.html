@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SewingTrack Web</title>
+    <!-- Tipografía moderna Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Lucide Icons (Minimalistas) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-app: #F8FAFC;
+            --surface: #FFFFFF;
+            --border-subtle: #E2E8F0;
+            --text-main: #1E293B;
+            --text-muted: #64748B;
+            --accent-primary: #476A8A;      /* Azul pizarra suave */
+            --accent-primary-hover: #3A5874;
+            --soft-blue-bg: #EFF6FF;
+            --soft-blue-text: #1E40AF;
+            --soft-green-bg: #ECFDF5;
+            --soft-green-text: #065F46;
+            --soft-amber-bg: #FFFBEB;
+            --soft-amber-text: #92400E;
+            --soft-rose-bg: #FEF2F2;
+            --soft-rose-text: #991B1B;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--text-main);
+            -webkit-font-smoothing: antialiased;
+            background-color: #EDF1F7;
+            background-image:
+                /* Luz ambiental suave */
+                radial-gradient(at 10% 10%, rgba(191, 219, 254, 0.45) 0px, transparent 50%),
+                radial-gradient(at 90% 90%, rgba(203, 213, 225, 0.55) 0px, transparent 50%),
+                /* Patrón SVG de pespuntes de costura y marcas de corte */
+                url("data:image/svg+xml,%3Csvg width='84' height='84' viewBox='0 0 84 84' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cpath d='M0 42h84M42 0v84' stroke='%2364748B' stroke-width='0.8' stroke-dasharray='5 5' opacity='0.24'/%3E%3Ccircle cx='42' cy='42' r='2.2' fill='%23476A8A' opacity='0.22'/%3E%3Cpath d='M18 18l5 5m0-5l-5 5' stroke='%2364748B' stroke-width='1' stroke-linecap='round' opacity='0.2'/%3E%3C/g%3E%3C/svg%3E");
+            background-attachment: fixed;
+        }
+
+        /* Navbar minimalista */
+        .navbar-modern {
+            background-color: var(--surface);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 0.75rem 0;
+            background-color: rgba(255, 255, 255, 0.85); backdrop-filter: blur(8px);
+        }
+        .navbar-brand {
+            font-size: 1.55rem;
+            color: var(--text-main) !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            letter-spacing: -0.4px;
+            padding: 0;
+        }
+        .brand-icon-box {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: var(--soft-blue-bg);
+            border: 1.5px dashed #93C5FD; /* Efecto de puntada de costura */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent-primary);
+            transition: transform 0.25s ease;
+        }
+        .navbar-brand:hover .brand-icon-box {
+            transform: rotate(-8deg) scale(1.05);
+        }
+        .brand-sewing {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-style: italic;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+        .brand-track {
+            font-family: 'Inter', sans-serif;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* Tarjetas suaves */
+        .card-modern {
+            background-color: var(--surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+        }
+        .card-modern-header {
+            background-color: transparent;
+            border-bottom: 1px solid var(--border-subtle);
+            padding: 1rem 1.25rem;
+        }
+
+        /* Botones suavizados */
+        .btn-accent {
+            background-color: var(--accent-primary);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        .btn-accent:hover {
+            background-color: var(--accent-primary-hover);
+            color: #fff;
+        }
+        .btn-soft-success {
+            background-color: var(--soft-green-bg);
+            color: var(--soft-green-text);
+            border: 1px solid #A7F3D0;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+        .btn-soft-success:hover {
+            background-color: #D1FAE5;
+            color: var(--soft-green-text);
+        }
+        .btn-outline-subtle {
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            background: var(--surface);
+            border-radius: 8px;
+            font-weight: 500;
+        }
+        .btn-outline-subtle:hover {
+            background: #F1F5F9;
+            color: var(--text-main);
+        }
+
+        /* Badges pastel de bajo contraste */
+        .badge-soft {
+            font-weight: 500;
+            padding: 0.4em 0.75em;
+            border-radius: 6px;
+            font-size: 0.78rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .badge-soft-slate { background: #F1F5F9; color: #475569; }
+        .badge-soft-blue { background: var(--soft-blue-bg); color: var(--soft-blue-text); }
+        .badge-soft-green { background: var(--soft-green-bg); color: var(--soft-green-text); }
+        .badge-soft-amber { background: var(--soft-amber-bg); color: var(--soft-amber-text); }
+        .badge-soft-rose { background: var(--soft-rose-bg); color: var(--soft-rose-text); }
+
+        /* Inputs modernos */
+        .form-control, .form-select {
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 0.55rem 0.85rem;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 3px rgba(71, 106, 138, 0.12);
+        }
+
+        /* Stepper de Trazabilidad Minimalista */
+        .stepper-container {
+            display: flex;
+            gap: 10px;
+            margin: 1.25rem 0;
+        }
+        .step-node {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 14px 8px;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            background: #F8FAFC;
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            transition: all 0.25s ease;
+        }
+        .step-active {
+            background: var(--soft-blue-bg);
+            border-color: #BFDBFE;
+            color: var(--soft-blue-text);
+            font-weight: 600;
+        }
+        .step-completed {
+            background: var(--soft-green-bg);
+            border-color: #A7F3D0;
+            color: var(--soft-green-text);
+        }
+
+        /* Iconos Lucide */
+        .icon-sm { width: 16px; height: 16px; stroke-width: 1.75; }
+        .icon-md { width: 20px; height: 20px; stroke-width: 1.75; }
+
+        /* Widget Flotante SewingBot */
+        #chat-widget {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 340px;
+            z-index: 1050;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+        }
+        .chat-header {
+            background-color: var(--accent-primary);
+            color: #fff;
+            padding: 12px 16px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* ==========================================
+           MICROINTERACCIONES Y ANIMACIONES
+           ========================================== */
+
+        /* 1. Entrada suave de tarjetas al cargar la página */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-modern {
+            animation: fadeInUp 0.4s ease-out both;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), 
+                        box-shadow 0.25s ease, 
+                        border-color 0.25s ease;
+        }
+        .card-modern:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+            border-color: #CBD5E1;
+        }
+
+        /* 2. Dinamismo en los recuadros de etapas (Stepper) */
+        .step-node {
+            cursor: default;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.25s ease,
+                        background-color 0.25s ease,
+                        border-color 0.25s ease;
+        }
+        .step-node:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 14px rgba(15, 23, 42, 0.05);
+            border-color: #CBD5E1;
+        }
+        /* Brillo suave en la etapa actual */
+        @keyframes softPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.18); }
+            50% { box-shadow: 0 0 0 5px rgba(59, 130, 246, 0); }
+        }
+        .step-active {
+            animation: softPulse 2.4s infinite;
+        }
+
+        /* 3. Animaciones individuales para los iconos */
+
+        /* Camión rodando con ligero bacheo */
+        @keyframes truckDrive {
+            0%, 100% { transform: translateX(0) translateY(0); }
+            25% { transform: translateX(3px) translateY(-1.5px); }
+            50% { transform: translateX(5px) translateY(0); }
+            75% { transform: translateX(2px) translateY(-1px); }
+        }
+        .step-active .anim-truck,
+        .step-node:hover .anim-truck {
+            animation: truckDrive 1.2s ease-in-out infinite;
+        }
+
+        /* Tijeras cortando (movimiento de recorte rápido) */
+        @keyframes scissorsSnip {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-14deg) scale(1.08); }
+            40% { transform: rotate(8deg) scale(0.95); }
+            60% { transform: rotate(-10deg) scale(1.06); }
+            80% { transform: rotate(4deg) scale(1); }
+        }
+        .step-active .anim-scissors,
+        .step-node:hover .anim-scissors {
+            animation: scissorsSnip 1.1s ease-in-out infinite;
+        }
+
+        /* Confirmación / Check con rebote suave */
+        @keyframes checkPop {
+            0%, 100% { transform: scale(1); }
+            40% { transform: scale(1.2) rotate(-6deg); }
+            70% { transform: scale(0.95) rotate(3deg); }
+        }
+        .step-active .anim-check,
+        .step-node:hover .anim-check {
+            animation: checkPop 1.3s ease-in-out infinite;
+        }
+
+        /* Caja rebotando / abriéndose */
+        @keyframes boxBounce {
+            0%, 100% { transform: translateY(0) scaleY(1); }
+            30% { transform: translateY(-4px) scaleY(1.06); }
+            50% { transform: translateY(0) scaleY(0.94); }
+            70% { transform: translateY(-2px) scaleY(1.02); }
+        }
+        .step-active .anim-box,
+        .step-node:hover .anim-box {
+            animation: boxBounce 1.2s ease-in-out infinite;
+        }
+
+        /* 4. Botones y Menús interactivos */
+        .btn-accent, .btn-soft-success, .btn-outline-subtle {
+            transition: transform 0.18s ease, box-shadow 0.18s ease, background-color 0.2s ease;
+        }
+        .btn-accent:hover, .btn-soft-success:hover, .btn-outline-subtle:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
+        }
+        .btn-accent:active, .btn-soft-success:active, .btn-outline-subtle:active {
+            transform: scale(0.98);
+        }
+
+        /* Flecha deslizante en el botón "Avanzar etapa" */
+        .btn-soft-success .anim-arrow {
+            transition: transform 0.25s ease;
+        }
+        .btn-soft-success:hover .anim-arrow {
+            transform: translateX(4px);
+        }
+
+        /* Filas de tablas con transición suave */
+        .table-hover tbody tr {
+            transition: background-color 0.15s ease;
+        }
+
+        /* Pestañas de filtro suaves */
+        .nav-filter-pill {
+            transition: all 0.2s ease;
+        }
+        .nav-filter-pill:hover {
+            background-color: rgba(255, 255, 255, 0.7);
+            color: var(--text-main) !important;
+        }
+
+        /* Punto pulsante en el badge de estado activo */
+        @keyframes dotBlink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+        .badge-soft-blue svg, .badge-soft-amber svg {
+            animation: dotBlink 1.8s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-modern sticky-top">
+    <div class="container-fluid px-4 px-lg-5">
+        <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+            <span class="brand-icon-box">
+                <i data-lucide="scissors" class="icon-md"></i>
+            </span>
+            <span>
+                <span class="brand-sewing">Sewing</span><span class="brand-track">Track</span>
+            </span>
+        </a>
+        {% if current_user.is_authenticated %}
+        ...
+        <div class="d-flex align-items-center gap-3">
+            <!-- Campana de Notificaciones -->
+            <div class="dropdown">
+                <button class="btn btn-outline-subtle btn-sm position-relative d-flex align-items-center" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i data-lucide="bell" class="icon-sm"></i>
+                    {% if no_leidas > 0 %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill" style="background: var(--soft-rose-text); font-size: 0.65rem;">
+                        {{ no_leidas }}
+                    </span>
+                    {% endif %}
+                </button>
+                <div class="dropdown-menu dropdown-menu-end shadow-sm border-0 p-0 mt-2" style="width: 320px; border-radius: 12px; border: 1px solid var(--border-subtle) !important; overflow: hidden;">
+                    <div class="px-3 py-2 d-flex justify-content-between align-items-center" style="background: #F8FAFC; border-bottom: 1px solid var(--border-subtle);">
+                        <span class="small fw-semibold">Notificaciones</span>
+                        {% if no_leidas > 0 %}
+                        <form action="{{ url_for('marcar_notificaciones_leidas') }}" method="POST" class="m-0">
+                            <button type="submit" class="btn btn-link btn-sm p-0 text-decoration-none" style="font-size: 0.75rem; color: var(--accent-primary);">Marcar leídas</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    <div style="max-height: 280px; overflow-y: auto;">
+                        {% if notificaciones %}
+                            {% for n in notificaciones %}
+                            <div class="px-3 py-2 border-bottom small" style="background: {% if not n.leida %}var(--soft-blue-bg){% else %}#fff{% endif %};">
+                                <p class="mb-1" style="color: var(--text-main); font-size: 0.8rem; line-height: 1.35;">{{ n.mensaje }}</p>
+                                <span style="color: var(--text-muted); font-size: 0.7rem;">{{ n.fecha_creacion.strftime('%d/%m/%Y · %H:%M') }}</span>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="p-4 text-center small" style="color: var(--text-muted);">
+                                Sin notificaciones nuevas
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if current_user.rol in ['admin', 'dueno'] %}
+            <a href="{{ url_for('gestionar_usuarios') }}" class="btn btn-outline-subtle btn-sm d-flex align-items-center gap-1">
+                <i data-lucide="users" class="icon-sm"></i>
+                <span class="d-none d-sm-inline">Usuarios</span>
+            </a>
+            {% endif %}
+            <span class="badge-soft badge-soft-blue text-uppercase">{{ NOMBRES_ROLES.get(current_user.rol, current_user.rol) }}</span>
+            <span class="small fw-medium d-none d-md-inline" style="color: var(--text-muted);">{{ current_user.nombre }}</span>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline-subtle btn-sm d-flex align-items-center gap-1">
+                <i data-lucide="log-out" class="icon-sm"></i>
+                <span>Salir</span>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</nav>
+
+<div class="container py-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} border-0 shadow-sm rounded-3 small d-flex align-items-center justify-content-between py-2 px-3">
+                    <span>{{ message }}</span>
+                    <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</div>
+
+{% if current_user.is_authenticated %}
+<!-- Widget Flotante SewingBot IA -->
+<div id="chat-widget" class="bg-white">
+    <div class="chat-header d-flex justify-content-between align-items-center" onclick="toggleChat()">
+        <div class="d-flex align-items-center gap-2">
+            <i data-lucide="sparkles" class="icon-sm"></i>
+            <span class="fw-medium">SewingBot IA</span>
+        </div>
+        <i data-lucide="chevron-up" id="chat-toggle-icon" class="icon-sm"></i>
+    </div>
+    <div id="chat-body" class="p-3 bg-white d-none" style="max-height: 300px; overflow-y: auto;">
+        <div id="chat-messages" class="small mb-3">
+            <div class="p-2 rounded-3 mb-2" style="background: #F1F5F9; color: var(--text-main);">
+                Hola. Pregúntame por el estado o fecha de entrega de tus lotes.
+            </div>
+        </div>
+        <div class="input-group input-group-sm">
+            <input type="text" id="chat-input" class="form-control" placeholder="Escribe tu consulta..." onkeypress="if(event.key==='Enter') enviarPregunta()">
+            <button class="btn btn-accent d-flex align-items-center" onclick="enviarPregunta()">
+                <i data-lucide="send" class="icon-sm"></i>
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleChat() {
+    const body = document.getElementById('chat-body');
+    body.classList.toggle('d-none');
+}
+async function enviarPregunta() {
+    const input = document.getElementById('chat-input');
+    const msgBox = document.getElementById('chat-messages');
+    if (!input.value.trim()) return;
+    
+    msgBox.innerHTML += `<div class="text-end mb-2"><span class="d-inline-block px-2 py-1 rounded-3" style="background: var(--soft-blue-bg); color: var(--soft-blue-text);">${input.value}</span></div>`;
+    const pregunta = input.value;
+    input.value = '';
+
+    const res = await fetch('/api/sewingbot', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({mensaje: pregunta})
+    });
+    const data = await res.json();
+    msgBox.innerHTML += `<div class="p-2 rounded-3 mb-2" style="background: #F1F5F9; color: var(--text-main);">${data.respuesta}</div>`;
+    msgBox.scrollTop = msgBox.scrollHeight;
+}
+</script>
+{% endif %}
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    lucide.createIcons();
+</script>
+</body>
+</html>

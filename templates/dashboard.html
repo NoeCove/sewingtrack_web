@@ -1,0 +1,337 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<!-- RESUMEN GLOBAL PARA EL DUEÑO -->
+{% if current_user.rol == 'dueno' %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="small fw-semibold text-uppercase" style="letter-spacing: 0.5px; color: var(--text-muted);">Resumen Ejecutivo</span>
+    <a href="{{ url_for('exportar_reporte') }}" class="btn btn-outline-subtle btn-sm d-inline-flex align-items-center gap-2">
+        <i data-lucide="file-spreadsheet" class="icon-sm" style="color: var(--soft-green-text);"></i>
+        <span>Exportar Excel / CSV</span>
+    </a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card-modern p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <span class="small fw-medium d-block mb-1" style="color: var(--text-muted);">Total comprometido en maquila</span>
+                <h3 class="fw-bold mb-0">${{ "{:,.2f}".format(total_invertido) }} <span class="fs-6 fw-normal text-muted">MXN</span></h3>
+            </div>
+            <div class="p-3 rounded-3" style="background: var(--soft-blue-bg); color: var(--accent-primary);">
+                <i data-lucide="wallet" class="icon-md"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card-modern p-4 d-flex align-items-center justify-content-between">
+            <div>
+                <span class="small fw-medium d-block mb-1" style="color: var(--text-muted);">Lotes registrados</span>
+                <h3 class="fw-bold mb-0">{{ lotes|length }} <span class="fs-6 fw-normal text-muted">Proyectos</span></h3>
+            </div>
+            <div class="p-3 rounded-3" style="background: #F1F5F9; color: var(--text-main);">
+                <i data-lucide="layers" class="icon-md"></i>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<!-- PUBLICAR NUEVA OFERTA DE LOTE (ADMIN / DUEÑO) -->
+{% if current_user.rol in ['admin', 'dueno'] %}
+<div class="card-modern mb-4">
+    <div class="card-modern-header d-flex align-items-center gap-2">
+        <i data-lucide="plus-circle" class="icon-sm" style="color: var(--accent-primary);"></i>
+        <span class="fw-semibold small text-uppercase" style="letter-spacing: 0.5px; color: var(--text-muted);">Publicar nueva oferta de lote</span>
+    </div>
+    <div class="p-4">
+        <form action="{{ url_for('crear_lote') }}" method="POST" class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label small fw-medium" style="color: var(--text-muted);">Descripción del lote</label>
+                <input type="text" name="descripcion" class="form-control" placeholder="Ej. Lote 200 Camisas Polo" required>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-medium" style="color: var(--text-muted);">Prendas</label>
+                <input type="number" name="cantidad_prendas" class="form-control" min="1" required placeholder="200">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small fw-medium" style="color: var(--text-muted);">Cliente final</label>
+                <select name="cliente_id" class="form-select" required>
+                    {% for c in clientes %}
+                    <option value="{{ c.id }}">{{ c.nombre }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-1 pb-2">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="es_urgente" id="urgenteCheck">
+                    <label class="form-check-label small fw-medium" style="color: var(--soft-rose-text);" for="urgenteCheck">Urgente</label>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-accent w-100 py-2">Publicar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- ENCABEZADO Y PESTAÑAS DE FILTRO -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+    <div class="d-flex align-items-center gap-2">
+        <i data-lucide="activity" class="icon-sm" style="color: var(--accent-primary);"></i>
+        <h6 class="fw-semibold mb-0">Panel de Lotes y Trazabilidad</h6>
+    </div>
+
+    <div class="d-flex gap-1 p-1 rounded-3" style="background: #F1F5F9; border: 1px solid var(--border-subtle);">
+        <a href="{{ url_for('dashboard', filtro='todos') }}" class="btn btn-sm px-3 {% if filtro_actual == 'todos' %}bg-white shadow-sm fw-medium text-dark{% else %}text-muted{% endif %}" style="border-radius: 6px;">Todos</a>
+        <a href="{{ url_for('dashboard', filtro='abiertos') }}" class="btn btn-sm px-3 {% if filtro_actual == 'abiertos' %}bg-white shadow-sm fw-medium text-dark{% else %}text-muted{% endif %}" style="border-radius: 6px;">Abiertos</a>
+        <a href="{{ url_for('dashboard', filtro='proceso') }}" class="btn btn-sm px-3 {% if filtro_actual == 'proceso' %}bg-white shadow-sm fw-medium text-dark{% else %}text-muted{% endif %}" style="border-radius: 6px;">En proceso</a>
+        <a href="{{ url_for('dashboard', filtro='espera') }}" class="btn btn-sm px-3 {% if filtro_actual == 'espera' %}bg-white shadow-sm fw-medium text-dark{% else %}text-muted{% endif %}" style="border-radius: 6px;">En espera</a>
+    </div>
+</div>
+
+{% if not lotes %}
+<div class="card-modern p-5 text-center">
+    <i data-lucide="inbox" class="icon-md mb-2" style="color: var(--text-muted);"></i>
+    <p class="small mb-0" style="color: var(--text-muted);">No hay lotes registrados en esta categoría.</p>
+</div>
+{% endif %}
+
+{% for lote in lotes %}
+<div class="card-modern mb-4">
+    <div class="card-modern-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div class="d-flex align-items-center flex-wrap gap-2">
+            <span class="fw-semibold">Lote #{{ lote.id }} · {{ lote.descripcion }}</span>
+            <span class="badge-soft badge-soft-slate">{{ lote.cantidad_prendas }} uds</span>
+            {% if lote.es_urgente %}
+                <span class="badge-soft badge-soft-rose">
+                    <i data-lucide="alert-circle" style="width: 13px; height: 13px;"></i> Urgente
+                </span>
+            {% endif %}
+        </div>
+        <span class="badge-soft {% if lote.estado_actual == 'Abierto' %}badge-soft-amber{% elif lote.estado_actual == 'Espera' %}badge-soft-green{% else %}badge-soft-blue{% endif %}">
+            <i data-lucide="circle-dot" style="width: 12px; height: 12px;"></i>
+            {{ lote.estado_actual }}
+        </span>
+    </div>
+
+    <div class="p-4">
+        {% if lote.estado_actual == 'Abierto' %}
+            <!-- SECCIÓN DE POSTULACIÓN (PROVEEDOR) -->
+            {% if current_user.rol == 'proveedor' %}
+            <form action="{{ url_for('postular', lote_id=lote.id) }}" method="POST" class="row g-3 align-items-end p-3 rounded-3 mb-2" style="background: #F8FAFC; border: 1px solid var(--border-subtle);">
+                <div class="col-md-4">
+                    <label class="form-label small fw-medium" style="color: var(--text-muted);">Costo por unidad ($ MXN)</label>
+                    <input type="number" step="0.01" min="1" name="costo_unidad" class="form-control" required placeholder="Ej. 85.00">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label small fw-medium" style="color: var(--text-muted);">Fecha de entrega propuesta</label>
+                    <input type="date" name="fecha_entrega" class="form-control" required>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-accent w-100 py-2 d-flex align-items-center justify-content-center gap-2">
+                        <i data-lucide="send" class="icon-sm"></i>
+                        <span>Enviar propuesta</span>
+                    </button>
+                </div>
+            </form>
+            {% endif %}
+
+            <!-- TABLA COMPARATIVA CON SMARTBID AI (ADMIN / DUEÑO) -->
+            {% if current_user.rol in ['admin', 'dueno'] %}
+            <div class="d-flex align-items-center gap-2 mb-3 small fw-medium" style="color: var(--text-muted);">
+                <i data-lucide="sparkles" class="icon-sm" style="color: var(--accent-primary);"></i>
+                <span>Postulaciones evaluadas por SmartBid AI</span>
+            </div>
+            {% if lote.postulaciones %}
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead style="color: var(--text-muted); border-bottom: 1px solid var(--border-subtle);">
+                        <tr>
+                            <th class="fw-medium py-2">Proveedor</th>
+                            <th class="fw-medium py-2">Costo Unitario</th>
+                            <th class="fw-medium py-2">Total Lote</th>
+                            <th class="fw-medium py-2">Entrega</th>
+                            <th class="fw-medium py-2">Índice SmartBid AI</th>
+                            <th class="fw-medium py-2 text-end">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in lote.postulaciones|sort(attribute='score_ia', reverse=True) %}
+                        <tr>
+                            <td class="fw-medium">{{ p.proveedor.nombre }}</td>
+                            <td>${{ "{:,.2f}".format(p.costo_unidad) }}</td>
+                            <td>${{ "{:,.2f}".format(p.costo_unidad * lote.cantidad_prendas) }}</td>
+                            <td>{{ p.fecha_entrega_propuesta.strftime('%d/%m/%Y') }}</td>
+                            <td>
+                                <span class="badge-soft {% if p.riesgo_ia == 'Bajo' %}badge-soft-green{% elif p.riesgo_ia == 'Medio' %}badge-soft-amber{% else %}badge-soft-rose{% endif %}">
+                                    {{ p.score_ia }}% · Riesgo {{ p.riesgo_ia }}
+                                </span>
+                                {% if loop.first %}
+                                    <span class="badge-soft badge-soft-blue ms-1">
+                                        <i data-lucide="star" style="width: 12px; height: 12px;"></i> Recomendado
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <form action="{{ url_for('asignar', postulacion_id=p.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-outline-subtle btn-sm">Asignar</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+                <p class="small mb-0" style="color: var(--text-muted);">Aún no hay postulaciones de proveedores para este lote.</p>
+            {% endif %}
+            {% endif %}
+
+        {% else %}
+            <!-- INFORMACIÓN DEL LOTE ASIGNADO -->
+            <div class="row g-2 mb-3 small" style="color: var(--text-muted);">
+                <div class="col-md-4 d-flex align-items-center gap-2">
+                    <i data-lucide="user-check" class="icon-sm"></i>
+                    <span>Proveedor: <strong class="text-dark fw-medium">{{ lote.proveedor.nombre }}</strong></span>
+                </div>
+                <div class="col-md-4 d-flex align-items-center gap-2">
+                    <i data-lucide="calendar" class="icon-sm"></i>
+                    <span>Entrega: <strong class="text-dark fw-medium">{{ lote.fecha_entrega_acordada.strftime('%d/%m/%Y') }}</strong></span>
+                </div>
+                {% if current_user.rol != 'cliente' %}
+                <div class="col-md-4 d-flex align-items-center gap-2">
+                    <i data-lucide="tag" class="icon-sm"></i>
+                    <span>Costo unitario: <strong class="text-dark fw-medium">${{ "{:,.2f}".format(lote.costo_unitario_acordado) }} MXN</strong></span>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- AYUDA VISUAL DE TRAZABILIDAD (4 ETAPAS) -->
+            {% set etapas = ['Traslado', 'Elaboracion', 'Finalizacion', 'Espera'] %}
+            {% set idx_actual = etapas.index(lote.estado_actual) %}
+
+            <div class="stepper-container">
+                <div class="step-node {% if idx_actual == 0 %}step-active{% elif idx_actual > 0 %}step-completed{% endif %}">
+                    <i data-lucide="truck" class="icon-md anim-truck"></i>
+                    <span>Traslado</span>
+                </div>
+                <div class="step-node {% if idx_actual == 1 %}step-active{% elif idx_actual > 1 %}step-completed{% endif %}">
+                    <i data-lucide="scissors" class="icon-md anim-scissors"></i>
+                    <span>Elaboración</span>
+                </div>
+                <div class="step-node {% if idx_actual == 2 %}step-active{% elif idx_actual > 2 %}step-completed{% endif %}">
+                    <i data-lucide="check-circle-2" class="icon-md anim-check"></i>
+                    <span>Finalización</span>
+                </div>
+                <div class="step-node {% if idx_actual == 3 %}step-active step-completed{% endif %}">
+                    <i data-lucide="package-open" class="icon-md anim-box"></i>
+                    <span>Espera</span>
+                </div>
+            </div>
+
+            <!-- CONTROL DE AVANCE CON COMENTARIO OPCIONAL -->
+            {% if current_user.rol in ['admin', 'dueno', 'proveedor'] and lote.estado_actual != 'Espera' %}
+            <form action="{{ url_for('avanzar_estado', lote_id=lote.id, filtro=filtro_actual) }}" method="POST" class="row g-2 mt-3">
+                <div class="col-md-8">
+                    <input type="text" name="comentario" class="form-control form-control-sm h-100" placeholder="Nota opcional de avance (ej. Prendas revisadas y empacadas)...">
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-soft-success w-100 py-2 d-flex align-items-center justify-content-center gap-2">
+                        <span>Avanzar etapa</span>
+                        <i data-lucide="arrow-right-circle" class="icon-sm anim-arrow"></i>
+                    </button>
+                </div>
+            </form>
+            {% endif %}
+
+            <!-- CAJA DE COMENTARIOS PARA LA EMPRESA FINAL (DIRIGIDO AL TALLER) -->
+            {% if current_user.rol == 'cliente' %}
+            <form action="{{ url_for('comentar_lote', lote_id=lote.id, filtro=filtro_actual) }}" method="POST" class="row g-2 mt-3">
+                <div class="col-md-9">
+                    <input type="text" name="comentario_cliente" class="form-control form-control-sm h-100" required placeholder="Escribe un comentario o instrucción para el taller {{ lote.proveedor.nombre }}...">
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-outline-subtle btn-sm w-100 py-2 d-flex align-items-center justify-content-center gap-2">
+                        <i data-lucide="message-circle" class="icon-sm"></i>
+                        <span>Enviar al taller</span>
+                    </button>
+                </div>
+            </form>
+            {% endif %}
+
+            <!-- MÓDULO DE RECOLECCIÓN Y AGENDA (SOLO EN ETAPA ESPERA) -->
+            {% if lote.estado_actual == 'Espera' %}
+            <div class="mt-3 p-3 rounded-3" style="background: var(--soft-green-bg); border: 1px solid #A7F3D0;">
+                {% if lote.fecha_recoleccion %}
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div class="d-flex align-items-center gap-2" style="color: var(--soft-green-text);">
+                            <i data-lucide="calendar-check" class="icon-md"></i>
+                            <div class="small">
+                                <strong class="d-block">Recolección agendada</strong>
+                                <span>Cita programada para el <strong>{{ lote.fecha_recoleccion.strftime('%d/%m/%Y') }}</strong> a las <strong>{{ lote.hora_recoleccion }} hrs</strong>.</span>
+                            </div>
+                        </div>
+                        {% if current_user.rol in ['cliente', 'admin', 'dueno'] %}
+                        <button class="btn btn-outline-subtle btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#reagendar-{{ lote.id }}">
+                            Reagendar
+                        </button>
+                        {% endif %}
+                    </div>
+                {% else %}
+                    <div class="d-flex align-items-center gap-2 mb-2" style="color: var(--soft-green-text);">
+                        <i data-lucide="package-check" class="icon-sm"></i>
+                        <span class="small fw-semibold">Lote terminado y listo para entrega. Agenda cuándo pasar por él:</span>
+                    </div>
+                {% endif %}
+
+                {% if current_user.rol in ['cliente', 'admin', 'dueno'] %}
+                <div class="{% if lote.fecha_recoleccion %}collapse mt-3 pt-2 border-top{% endif %}" id="reagendar-{{ lote.id }}">
+                    <form action="{{ url_for('agendar_recoleccion', lote_id=lote.id, filtro=filtro_actual) }}" method="POST" class="row g-2 align-items-end">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-medium mb-1" style="color: var(--soft-green-text);">Fecha de recolección</label>
+                            <input type="date" name="fecha_recoleccion" class="form-control form-control-sm" required value="{{ lote.fecha_recoleccion.strftime('%Y-%m-%d') if lote.fecha_recoleccion else '' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-medium mb-1" style="color: var(--soft-green-text);">Hora aproximada</label>
+                            <input type="time" name="hora_recoleccion" class="form-control form-control-sm" required value="{{ lote.hora_recoleccion or '10:00' }}">
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-accent btn-sm w-100 py-2 d-flex align-items-center justify-content-center gap-1">
+                                <i data-lucide="calendar-plus" class="icon-sm"></i>
+                                <span>{{ 'Actualizar cita' if lote.fecha_recoleccion else 'Agendar recolección' }}</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- BITÁCORA DE TRAZABILIDAD DESPLEGABLE -->
+            <div class="mt-3 pt-3" style="border-top: 1px solid var(--border-subtle);">
+                <button class="btn btn-link btn-sm p-0 text-decoration-none d-flex align-items-center gap-1" style="color: var(--text-muted);" type="button" data-bs-toggle="collapse" data-bs-target="#bitacora-{{ lote.id }}">
+                    <i data-lucide="history" style="width: 15px; height: 15px;"></i>
+                    <span class="small fw-medium">Ver bitácora de trazabilidad ({{ lote.trazabilidad|length }})</span>
+                </button>
+                <div class="collapse mt-3" id="bitacora-{{ lote.id }}">
+                    <div class="d-flex flex-column gap-2 ps-2" style="border-left: 2px solid var(--border-subtle);">
+                        {% for evento in lote.trazabilidad|reverse %}
+                        <div class="small ps-2">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="badge-soft badge-soft-slate py-0 px-2" style="font-size: 0.72rem;">{{ evento.estado }}</span>
+                                <span style="color: var(--text-muted); font-size: 0.75rem;">{{ evento.fecha_actualizacion.strftime('%d/%m/%Y · %H:%M') }}</span>
+                            </div>
+                            <p class="mb-0 mt-1" style="color: var(--text-main); font-size: 0.82rem;">{{ evento.comentario }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+
+{% endblock %}
