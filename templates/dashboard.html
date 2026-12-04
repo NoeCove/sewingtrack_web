@@ -35,6 +35,38 @@
         </div>
     </div>
 </div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-5">
+        <div class="card-modern p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h6 class="fw-semibold mb-0">Lotes por etapa</h6>
+                    <span class="small" style="color: var(--text-muted);">Distribución operativa actual</span>
+                </div>
+                <i data-lucide="pie-chart" class="icon-sm" style="color: var(--accent-primary);"></i>
+            </div>
+            <div style="position: relative; height: 220px;">
+                <canvas id="graficaEtapas"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card-modern p-4 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h6 class="fw-semibold mb-0">Prendas asignadas por taller</h6>
+                    <span class="small" style="color: var(--text-muted);">Volumen de maquila en curso</span>
+                </div>
+                <i data-lucide="bar-chart-3" class="icon-sm" style="color: var(--accent-primary);"></i>
+            </div>
+            <div style="position: relative; height: 220px;">
+                <canvas id="graficaTalleres"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
 {% endif %}
 
 <!-- PUBLICAR NUEVA OFERTA DE LOTE (ADMIN / DUEÑO) -->
@@ -333,5 +365,69 @@
     </div>
 </div>
 {% endfor %}
+
+{% if current_user.rol == 'dueno' %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const datosEtapas = {{ chart_etapas | tojson }};
+    const datosTalleres = {{ chart_talleres | tojson }};
+
+    // 1. Gráfica de Dona: Lotes por etapa
+    new Chart(document.getElementById('graficaEtapas'), {
+        type: 'doughnut',
+        data: {
+            labels: datosEtapas.labels,
+            datasets: [{
+                data: datosEtapas.data,
+                backgroundColor: ['#94A3B8', '#60A5FA', '#476A8A', '#34D399', '#FBBF24'],
+                borderWidth: 2,
+                borderColor: '#FFFFFF'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '68%',
+            plugins: {
+                legend: {
+                    position: 'right',
+                    labels: { boxWidth: 10, usePointStyle: true, font: { family: 'Inter', size: 11 } }
+                }
+            }
+        }
+    });
+
+    // 2. Gráfica de Barras: Prendas por taller
+    new Chart(document.getElementById('graficaTalleres'), {
+        type: 'bar',
+        data: {
+            labels: datosTalleres.labels,
+            datasets: [{
+                label: 'Prendas asignadas',
+                data: datosTalleres.data,
+                backgroundColor: 'rgba(71, 106, 138, 0.85)',
+                borderRadius: 6,
+                maxBarThickness: 38
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    grid: { color: '#F1F5F9' },
+                    ticks: { font: { family: 'Inter', size: 11 } }
+                },
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { family: 'Inter', size: 11 } }
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
 
 {% endblock %}

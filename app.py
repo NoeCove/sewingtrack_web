@@ -191,12 +191,40 @@ def dashboard():
         (l.cantidad_prendas * l.costo_unitario_acordado) 
         for l in ProyectoLote.query.filter(ProyectoLote.costo_unitario_acordado.isnot(None)).all()
     )
+    # Datos para gráficas ejecutivas (solo Admin Principal)
+    chart_etapas = {'labels': [], 'data': []}
+    chart_talleres = {'labels': [], 'data': []}
+
+    if current_user.rol == 'dueno':
+        todos_lotes = ProyectoLote.query.all()
+        etapas_bd = ['Abierto', 'Traslado', 'Elaboracion', 'Finalizacion', 'Espera']
+        etapas_visibles = ['Abierto', 'Traslado', 'Elaboración', 'Finalización', 'Espera']
+        conteo_etapas = {e: 0 for e in etapas_bd}
+        carga_talleres = {}
+
+        for l in todos_lotes:
+            if l.estado_actual in conteo_etapas:
+                conteo_etapas[l.estado_actual] += 1
+            if l.proveedor_asignado_id and l.proveedor:
+                nombre_taller = l.proveedor.nombre
+                carga_talleres[nombre_taller] = carga_talleres.get(nombre_taller, 0) + (l.cantidad_prendas or 0)
+
+        chart_etapas = {
+            'labels': etapas_visibles,
+            'data': [conteo_etapas[e] for e in etapas_bd]
+        }
+        chart_talleres = {
+            'labels': list(carga_talleres.keys()) if carga_talleres else ['Sin asignaciones'],
+            'data': list(carga_talleres.values()) if carga_talleres else [0]
+        }
     return render_template(
         'dashboard.html',
         lotes=lotes,
         clientes=clientes,
         total_invertido=total_invertido,
-        filtro_actual=filtro
+        filtro_actual=filtro,
+        chart_etapas=chart_etapas,
+        chart_talleres=chart_talleres
     )
 
 @app.route('/crear_lote', methods=['POST'])
