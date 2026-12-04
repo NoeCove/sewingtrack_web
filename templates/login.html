@@ -2,11 +2,9 @@
 {% block content %}
 
 <style>
-
     body {
-        background-image:
-            linear-gradient(rgba(241, 245, 249, 0.86), rgba(226, 232, 240, 0.90)),
-            url("{{ url_for('static', filename='img/Taller.jpg') }}");
+        background-image: linear-gradient(rgba(241, 245, 249, 0.86), rgba(226, 232, 240, 0.90)),
+        url("{{ url_for('static', filename='img/Taller.jpg') }}");
         background-size: cover;
         background-position: center;
         background-attachment: fixed;
@@ -26,6 +24,7 @@
         position: relative;
         overflow: hidden;
     }
+
     .hero-panel::before {
         content: "";
         position: absolute;
@@ -35,6 +34,7 @@
         opacity: 0.45;
         pointer-events: none;
     }
+
     .hero-content {
         position: relative;
         z-index: 1;
@@ -49,6 +49,7 @@
         padding: 12px 14px;
         transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
+
     .feature-pill:hover {
         transform: translateY(-2px);
         box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
@@ -57,9 +58,17 @@
 
     /* Vista previa flotante animada */
     @keyframes floatSlow {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-5px); }
+
+        0%,
+        100% {
+            transform: translateY(0px);
+        }
+
+        50% {
+            transform: translateY(-5px);
+        }
     }
+
     .preview-card {
         background: #FFFFFF;
         border: 1px solid var(--border-subtle);
@@ -78,6 +87,7 @@
         transition: all 0.18s ease;
         text-align: left;
     }
+
     .demo-account-btn:hover {
         background: var(--soft-blue-bg);
         border-color: #BFDBFE;
@@ -86,7 +96,7 @@
 </style>
 
 <div class="login-wrapper py-3">
-    <div class="row g-4 align-items-stretch w-100 mx-0">
+    <div class="row g-4 align-items-stretch w-100 mx-0 flex-column-reverse flex-lg-row">
 
         <!-- COLUMNA IZQUIERDA: IDENTIDAD Y VISTA PREVIA -->
         <div class="col-lg-7 d-flex">
@@ -100,7 +110,8 @@
                         Controla tus lotes de costura con trazabilidad en tiempo real.
                     </h2>
                     <p class="mb-4" style="color: var(--text-muted); max-width: 520px; line-height: 1.6;">
-                        Conecta administradores, talleres maquiladores y clientes en un solo lugar. Evalúa propuestas con IA y monitorea cada prenda desde el corte hasta la entrega.
+                        Conecta proveedores, talleres maquiladores y empresas finales en un solo lugar. Evalúa
+                        propuestas con IA y monitorea cada prenda desde el corte hasta la entrega.
                     </p>
 
                     <!-- Mini vista previa interactiva -->
@@ -136,23 +147,28 @@
                 <div class="hero-content row g-2">
                     <div class="col-md-4">
                         <div class="feature-pill h-100">
-                            <i data-lucide="brain-circuit" class="icon-sm mb-1" style="color: var(--accent-primary);"></i>
+                            <i data-lucide="brain-circuit" class="icon-sm mb-1"
+                                style="color: var(--accent-primary);"></i>
                             <div class="small fw-semibold">SmartBid AI</div>
-                            <div style="font-size: 0.74rem; color: var(--text-muted);">Recomendación predictiva de proveedores.</div>
+                            <div style="font-size: 0.74rem; color: var(--text-muted);">Recomendación predictiva de
+                                proveedores.</div>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="feature-pill h-100">
                             <i data-lucide="bell-ring" class="icon-sm mb-1" style="color: var(--soft-green-text);"></i>
                             <div class="small fw-semibold">Alertas y Agenda</div>
-                            <div style="font-size: 0.74rem; color: var(--text-muted);">Aviso automático y cita de recolección.</div>
+                            <div style="font-size: 0.74rem; color: var(--text-muted);">Aviso automático y cita de
+                                recolección.</div>
                         </div>
                     </div>
                     <div class="col-md-4">
                         <div class="feature-pill h-100">
-                            <i data-lucide="message-square-text" class="icon-sm mb-1" style="color: var(--soft-blue-text);"></i>
+                            <i data-lucide="message-square-text" class="icon-sm mb-1"
+                                style="color: var(--soft-blue-text);"></i>
                             <div class="small fw-semibold">SewingBot IA</div>
-                            <div style="font-size: 0.74rem; color: var(--text-muted);">Consultas de estatus 24/7 en vivo.</div>
+                            <div style="font-size: 0.74rem; color: var(--text-muted);">Consultas de estatus 24/7 en
+                                vivo.</div>
                         </div>
                     </div>
                 </div>
@@ -163,23 +179,29 @@
         <div class="col-lg-5 d-flex flex-column justify-content-center">
             <div class="card-modern p-4 p-md-5">
                 <div class="mb-4">
-                    <div class="d-inline-flex align-items-center justify-content-center rounded-3 mb-3" style="width: 44px; height: 44px; background: var(--soft-blue-bg); color: var(--accent-primary);">
+                    <div class="d-inline-flex align-items-center justify-content-center rounded-3 mb-3"
+                        style="width: 44px; height: 44px; background: var(--soft-blue-bg); color: var(--accent-primary);">
                         <i data-lucide="scissors" class="icon-md"></i>
                     </div>
                     <h4 class="fw-semibold mb-1">Iniciar sesión</h4>
-                    <p class="small mb-0" style="color: var(--text-muted);">Ingresa tus credenciales para acceder a tu panel.</p>
+                    <p class="small mb-0" style="color: var(--text-muted);">Ingresa tus credenciales para acceder a tu
+                        panel.</p>
                 </div>
 
                 <form method="POST">
                     <div class="mb-3">
-                        <label class="form-label small fw-medium" style="color: var(--text-muted);">Correo electrónico</label>
-                        <input type="email" id="inputEmail" name="email" class="form-control" required placeholder="usuario@taller.com">
+                        <label class="form-label small fw-medium" style="color: var(--text-muted);">Correo
+                            electrónico</label>
+                        <input type="email" id="inputEmail" name="email" class="form-control" required
+                            placeholder="usuario@taller.com">
                     </div>
                     <div class="mb-4">
                         <label class="form-label small fw-medium" style="color: var(--text-muted);">Contraseña</label>
-                        <input type="password" id="inputPassword" name="password" class="form-control" required placeholder="••••">
+                        <input type="password" id="inputPassword" name="password" class="form-control" required
+                            placeholder="••••">
                     </div>
-                    <button type="submit" class="btn btn-accent w-100 py-2 d-flex align-items-center justify-content-center gap-2">
+                    <button type="submit"
+                        class="btn btn-accent w-100 py-2 d-flex align-items-center justify-content-center gap-2">
                         <span>Entrar a SewingTrack</span>
                         <i data-lucide="arrow-right" class="icon-sm"></i>
                     </button>
@@ -188,7 +210,8 @@
                 <!-- Accesos rápidos interactivos -->
                 <div class="mt-4 pt-4" style="border-top: 1px solid var(--border-subtle);">
                     <div class="d-flex align-items-center justify-content-between mb-2">
-                        <span class="small fw-semibold d-flex align-items-center gap-1" style="color: var(--text-main);">
+                        <span class="small fw-semibold d-flex align-items-center gap-1"
+                            style="color: var(--text-main);">
                             <i data-lucide="key-round" style="width: 14px; height: 14px; color: var(--text-muted);"></i>
                             Acceso rápido demo
                         </span>
@@ -196,27 +219,37 @@
                     </div>
                     <div class="row g-2">
                         <div class="col-6">
-                            <button type="button" class="demo-account-btn w-100" onclick="autocompletar('dueno@taller.com')">
-                                <div class="small fw-semibold" style="color: var(--soft-blue-text);">Dueño</div>
-                                <div class="text-truncate" style="font-size: 0.72rem; color: var(--text-muted);">dueno@taller.com</div>
+                            <button type="button" class="demo-account-btn w-100"
+                                onclick="autocompletar('dueno@taller.com')">
+                                <div class="small fw-semibold" style="color: var(--soft-blue-text);">Admin Principal
+                                </div>
+                                <div class="text-truncate" style="font-size: 0.72rem; color: var(--text-muted);">
+                                    dueno@taller.com</div>
                             </button>
                         </div>
                         <div class="col-6">
-                            <button type="button" class="demo-account-btn w-100" onclick="autocompletar('admin@taller.com')">
-                                <div class="small fw-semibold" style="color: var(--text-main);">Administrador</div>
-                                <div class="text-truncate" style="font-size: 0.72rem; color: var(--text-muted);">admin@taller.com</div>
+                            <button type="button" class="demo-account-btn w-100"
+                                onclick="autocompletar('admin@taller.com')">
+                                <div class="small fw-semibold" style="color: var(--text-main);">Proveedor</div>
+                                <div class="text-truncate" style="font-size: 0.72rem; color: var(--text-muted);">
+                                    admin@taller.com</div>
                             </button>
                         </div>
                         <div class="col-6">
-                            <button type="button" class="demo-account-btn w-100" onclick="autocompletar('prov1@taller.com')">
-                                <div class="small fw-semibold" style="color: var(--soft-green-text);">Proveedor</div>
-                                <div class="text-truncate" style="font-size: 0.72rem; color: var(--text-muted);">prov1@taller.com</div>
+                            <button type="button" class="demo-account-btn w-100"
+                                onclick="autocompletar('prov1@taller.com')">
+                                <div class="small fw-semibold" style="color: var(--soft-green-text);">Taller</div>
+                                <div class="text-truncate" style="font-size: 0.72rem; color: var(--text-muted);">
+                                    prov1@taller.com</div>
                             </button>
                         </div>
                         <div class="col-6">
-                            <button type="button" class="demo-account-btn w-100" onclick="autocompletar('cliente@minera.com')">
-                                <div class="small fw-semibold" style="color: var(--soft-amber-text);">Cliente</div>
-                                <div class="text-truncate" style="font-size: 0.72rem; color: var(--text-muted);">cliente@minera.com</div>
+                            <button type="button" class="demo-account-btn w-100"
+                                onclick="autocompletar('cliente@minera.com')">
+                                <div class="small fw-semibold" style="color: var(--soft-amber-text);">Empresa Final
+                                </div>
+                                <div class="text-truncate" style="font-size: 0.72rem; color: var(--text-muted);">
+                                    cliente@minera.com</div>
                             </button>
                         </div>
                     </div>
@@ -228,10 +261,10 @@
 </div>
 
 <script>
-function autocompletar(correo) {
-    document.getElementById('inputEmail').value = correo;
-    document.getElementById('inputPassword').value = '1234';
-}
+    function autocompletar(correo) {
+        document.getElementById('inputEmail').value = correo;
+        document.getElementById('inputPassword').value = '1234';
+    }
 </script>
 
 {% endblock %}

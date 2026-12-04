@@ -361,6 +361,52 @@
         .badge-soft-blue svg, .badge-soft-amber svg {
             animation: dotBlink 1.8s ease-in-out infinite;
         }
+
+        /* ==========================================
+           OPTIMIZACIÓN MOBILE-FIRST (PANTALLAS < 768px)
+           ========================================== */
+        @media (max-width: 767.98px) {
+            /* Logo más compacto para dar espacio a la campana y botones */
+            .navbar-brand {
+                font-size: 1.25rem;
+                gap: 8px;
+            }
+            .brand-icon-box {
+                width: 32px;
+                height: 32px;
+            }
+
+            /* Barra de trazabilidad en cuadrícula 2x2 cómoda para el pulgar */
+            .stepper-container {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            .step-node {
+                padding: 12px 8px !important;
+                font-size: 0.8rem;
+            }
+
+            /* Botones e inputs más altos para evitar errores táctiles */
+            .btn-accent, .btn-soft-success, .btn-outline-subtle, .form-control, .form-select {
+                min-height: 42px;
+            }
+
+            /* Evitar que el menú de notificaciones se corte a la izquierda */
+            .dropdown-menu {
+                width: 90vw !important;
+                max-width: 320px;
+                position: fixed !important;
+                left: 5vw !important;
+                right: 5vw !important;
+                top: 64px !important;
+            }
+
+            /* Espaciado más limpio en tarjetas */
+            .card-modern {
+                border-radius: 12px;
+            }
+        }
     </style>
 </head>
 <body>
