@@ -8,13 +8,16 @@ from flask_login import LoginManager, UserMixin, login_user, login_required, log
 from werkzeug.security import generate_password_hash, check_password_hash
 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'clave_secreta_desarrollo_sewingtrack')
 
-# Usa PostgreSQL si existe DATABASE_URL en .env, de lo contrario usa SQLite local para pruebas inmediatas
-db_url = os.environ.get('DATABASE_URL', 'sqlite:///sewingtrack.db')
-if db_url.startswith("postgres://"):
-    db_url = db_url.replace("postgres://", "postgresql://", 1)
-app.config['SQLALCHEMY_DATABASE_URI'] = db_url
+# Clave secreta desde variable de entorno (con respaldo para pruebas locales)
+app.config['SECRET_KEY'] = os.environ.get('SECRET_KEY', 'clave_super_secreta_sewingtrack_2026')
+
+# Base de datos: usa Aiven PostgreSQL en producción o SQLite en local
+database_url = os.environ.get('DATABASE_URL', 'sqlite:///sewingtrack.db')
+if database_url.startswith("postgres://"):
+    database_url = database_url.replace("postgres://", "postgresql://", 1)
+
+app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 db = SQLAlchemy(app)
@@ -633,6 +636,11 @@ def inicializar_datos():
             db.session.add_all([p1, p2, t1, t2])
             db.session.commit()
 
-if __name__ == '__main__':
+
+with app.app_context():
+    db.create_all()
+    # Si tienes una función para crear las cuentas demo (ej. inicializar_datos()), llámala aquí:
     inicializar_datos()
+
+if __name__ == '__main__':
     app.run(debug=True)
