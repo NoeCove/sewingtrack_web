@@ -251,6 +251,54 @@ def crear_lote():
     flash('Lote publicado exitosamente en el Marketplace.', 'success')
     return redirect(url_for('dashboard'))
 
+@app.route('/editar_lote/<int:lote_id>', methods=['POST'])
+@login_required
+def editar_lote(lote_id):
+    lote = db.session.get(ProyectoLote, lote_id)
+    if not lote or current_user.rol not in ['admin', 'dueno']:
+        return redirect(url_for('dashboard'))
+
+    # Proteger que un Proveedor solo edite sus propios lotes
+    if current_user.rol == 'admin' and lote.admin_id != current_user.id:
+        flash('No tienes permiso para editar este lote.', 'danger')
+        return redirect(url_for('dashboard'))
+
+    if lote.estado_actual != 'Abierto':
+        flash('Solo se pueden editar lotes que aún están Abiertos.', 'warning')
+        return redirect(url_for('dashboard'))
+
+    lote.descripcion = request.form.get('descripcion', lote.descripcion).strip()
+    lote.cantidad_prendas = int(request.form.get('cantidad_prendas', lote.cantidad_prendas))
+    lote.cliente_id = int(request.form.get('cliente_id', lote.cliente_id))
+    lote.es_urgente = True if request.form.get('es_urgente') else False
+
+    db.session.commit()
+    flash(f'Lote #{lote.id} actualizado correctamente.', 'success')
+    return redirect(url_for('dashboard', filtro=request.args.get('filtro', 'todos')))
+
+
+@app.route('/cancelar_lote/<int:lote_id>', methods=['POST'])
+@login_required
+def cancelar_lote(lote_id):
+    lote = db.session.get(ProyectoLote, lote_id)
+    if not lote or current_user.rol not in ['admin', 'dueno']:
+        return redirect(url_for('dashboard'))
+
+    if current_user.rol == 'admin' and lote.admin_id != current_user.id:
+        flash('No tienes permiso para cancelar este lote.', 'danger')
+        return redirect(url_for('dashboard'))
+
+    if lote.estado_actual != 'Abierto':
+        flash('No se puede cancelar un lote que ya fue asignado a un taller.', 'warning')
+        return redirect(url_for('dashboard'))
+
+    # Limpiar notificaciones asociadas para evitar conflictos en PostgreSQL
+    Notificacion.query.filter_by(proyecto_id=lote.id).delete()
+    db.session.delete(lote)
+    db.session.commit()
+    flash(f'Lote #{lote.id} cancelado y retirado del Marketplace.', 'info')
+    return redirect(url_for('dashboard', filtro=request.args.get('filtro', 'todos')))
+
 @app.route('/postular/<int:lote_id>', methods=['POST'])
 @login_required
 def postular(lote_id):
